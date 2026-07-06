@@ -1,0 +1,49 @@
+# Ubuntu GPU host (JarvisLabs). Requires Docker + NVIDIA Container Toolkit.
+# Mac without GPU: run ./scripts/validate-local.sh only.
+
+services:
+  vllm:
+    image: ${VLLM_IMAGE:-vllm/vllm-openai:latest}
+    container_name: vllm-coder
+    ports:
+      - "${HOST_PORT:-6006}:8000"
+    volumes:
+      - ${HF_CACHE_PATH:-./data/hf-cache}:/root/.cache/huggingface
+    shm_size: "2gb"
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+      HUGGING_FACE_HUB_TOKEN: ${HF_TOKEN:-}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 600s
+    command:
+      - --model
+      - ${MODEL_ID:-Qwen/Qwen2.5-Coder-7B-Instruct}
+      - --served-model-name
+      - ${SERVED_MODEL_NAME:-qwen-coder-7b}
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8000"
+      - --dtype
+      - ${DTYPE:-bfloat16}
+      - --max-model-len
+      - "${MAX_MODEL_LEN:-32768}"
+      - --gpu-memory-utilization
+      - "${GPU_MEMORY_UTILIZATION:-0.90}"
+      - --enable-prefix-caching
+      - --enable-chunked-prefill
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - ${TOOL_CALL_PARSER:-hermes}
