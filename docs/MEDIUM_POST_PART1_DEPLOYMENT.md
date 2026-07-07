@@ -4,6 +4,7 @@
 **Author:** Preethi Chandrasekaran
 **Part 2 (routing decisions vs. frontier):** `docs/MEDIUM_POST_PART2_ROUTING_QUALITY.md`
 **LinkedIn version:** `docs/LINKEDIN_POST_PART1_DEPLOYMENT.md`
+**Code:** [github.com/preethichan/Self_Hosted_Coding_Agent](https://github.com/preethichan/Self_Hosted_Coding_Agent)
 
 ---
 
@@ -14,6 +15,8 @@
 ---
 
 ## Article body (publish-ready)
+
+**Code:** [github.com/preethichan/Self_Hosted_Coding_Agent](https://github.com/preethichan/Self_Hosted_Coding_Agent)
 
 ### The one-line summary
 
@@ -94,10 +97,11 @@ A scorecard is only useful if you can see the test behind each line. Here's exac
 
 ### Reproduce it yourself
 
-Project: `vllm-cursor-coding-worker`
+**Project:** [github.com/preethichan/Self_Hosted_Coding_Agent](https://github.com/preethichan/Self_Hosted_Coding_Agent)
 
 ```bash
-cd vllm-cursor-coding-worker
+git clone https://github.com/preethichan/Self_Hosted_Coding_Agent.git
+cd Self_Hosted_Coding_Agent
 cp .env.example .env
 ./scripts/up.sh
 ./scripts/smoke-test.sh
@@ -107,8 +111,8 @@ cp .env.example .env
 
 | Doc | Purpose |
 |-----|---------|
-| `docs/HOSTING_AND_EFFICIENCY.md` | Full deployment steps, Cursor config, troubleshooting |
-| `docs/EFFICIENCY_AND_ROUTING_STORY.md` | Serving-efficiency numbers and cost model in detail |
+| [HOSTING_AND_EFFICIENCY.md](https://github.com/preethichan/Self_Hosted_Coding_Agent/blob/main/docs/HOSTING_AND_EFFICIENCY.md) | Full deployment steps, Cursor config, troubleshooting |
+| [EFFICIENCY_AND_ROUTING_STORY.md](https://github.com/preethichan/Self_Hosted_Coding_Agent/blob/main/docs/EFFICIENCY_AND_ROUTING_STORY.md) | Serving-efficiency numbers and cost model in detail |
 
 ---
 
