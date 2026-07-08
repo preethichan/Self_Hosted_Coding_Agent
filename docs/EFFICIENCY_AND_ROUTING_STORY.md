@@ -1,7 +1,7 @@
 # Efficiency & Routing Story — Self-Hosted Qwen + Cursor Frontier
 
 **Generated:** 2026-07-06T15:28:23.535020+00:00  
-**Endpoint:** `http://<your-jarvislabs-ip>:6006`  
+**Endpoint:** `http://217.18.55.130:6006`  
 **Model:** `qwen-coder-7b`
 
 ---

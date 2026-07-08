@@ -1,9 +1,0 @@
-.env
-.venv/
-venv/
-__pycache__/
-*.pyc
-data/hf-cache/
-benchmarks/*.json
-!benchmarks/README.md
-.DS_Store

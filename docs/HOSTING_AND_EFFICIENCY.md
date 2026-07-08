@@ -1,6 +1,6 @@
 # How We Hosted Qwen2.5-Coder-7B and Why It Is Efficient
 
-**Live endpoint (JarvisLabs):** `http://<your-jarvislabs-ip>:6006/v1`  
+**Live endpoint (JarvisLabs):** `http://217.18.55.130:6006/v1`  
 **Cursor model name:** `qwen-coder-7b`  
 **Stack:** JarvisLabs L4 GPU · Ubuntu · Docker · vLLM · OpenAI-compatible API
 
@@ -30,7 +30,7 @@ We self-hosted a **coding LLM** for daily use in **Cursor**, not via OpenAI/Anth
 Cursor (Mac)
     │  HTTP POST /v1/chat/completions
     ▼
-<your-jarvislabs-ip>:6006  (JarvisLabs public IP)
+217.18.55.130:6006  (JarvisLabs public IP)
     ▼
 Docker: vllm-coder container
     ├── vLLM server (port 8000 inside container)
@@ -97,7 +97,7 @@ vLLM includes production inference optimizations **by default** (no custom code)
 
 | Setting | Value |
 |---------|--------|
-| **Override OpenAI Base URL** | ON → `http://<your-jarvislabs-ip>:6006/v1` |
+| **Override OpenAI Base URL** | ON → `http://217.18.55.130:6006/v1` |
 | **OpenAI API Key** | ON → `sk-not-needed` (any `sk-` prefix string) |
 | **Model name** | `qwen-coder-7b` (short alias; avoids `/` issues in Cursor) |
 | **Chat mode** | Use **Ask** (`Cmd+L`), not **Agent/Composer** |
@@ -123,7 +123,7 @@ Cursor **Agent/Composer** often uses OpenAI’s Responses API format or Cursor�
 The API is healthy if this works:
 
 ```bash
-curl http://<your-jarvislabs-ip>:6006/v1/models
+curl http://217.18.55.130:6006/v1/models
 # Should show: "id": "qwen-coder-7b"
 ```
 
@@ -141,7 +141,7 @@ curl http://<your-jarvislabs-ip>:6006/v1/models
 
 ```bash
 # SSH
-ssh -o StrictHostKeyChecking=no ubuntu@<your-jarvislabs-ip>
+ssh -o StrictHostKeyChecking=no ubuntu@217.18.55.130
 
 # Logs
 cd ~/vllm-cursor-coding-worker && ./scripts/logs.sh

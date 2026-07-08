@@ -1,33 +1,34 @@
-# Self-Hosted Coding Agent
+# vLLM Cursor Coding Worker
 
-Self-hosted **Qwen2.5-Coder-7B** on **vLLM** (Docker) for everyday coding, QA, and testing work, integrated with **Cursor** via an OpenAI-compatible API.
+Self-hosted **Qwen2.5-Coder-7B** on **vLLM** (Docker) for use with **Cursor** via OpenAI-compatible API.
 
-**Read the full writeup:** [`docs/MEDIUM_POST_PART1_DEPLOYMENT.md`](docs/MEDIUM_POST_PART1_DEPLOYMENT.md) — measured results: 4.67× throughput under concurrent load, ~7× lower marginal cost per request vs. a frontier API, all on a single L4 GPU.
+- **Phase 1:** Deploy on JarvisLabs GPU VM, persistent model cache, Cursor integration
+- **Phase 2:** `./scripts/run_efficiency_suite.sh` — serving-efficiency benchmarks + `docs/EFFICIENCY_AND_ROUTING_STORY.md`
+- **Phase 3:** `./scripts/run_routing_quality_suite.sh` — routing-**quality** benchmarks (pinned-code rubric + pytest coverage) + `docs/ROUTING_QUALITY.md`
+- **Posts (Part 1 — deployment + efficiency scorecard):** `docs/MEDIUM_POST_PART1_DEPLOYMENT.md` · `docs/LINKEDIN_POST_PART1_DEPLOYMENT.md`
+- **Posts (Part 2 — task-by-task routing vs. frontier):** `docs/MEDIUM_POST_PART2_ROUTING_QUALITY.md` · `docs/LINKEDIN_POST_PART2_ROUTING_QUALITY.md`
 
-## What's here
-
-| Path | Purpose |
-|------|---------|
-| `docker-compose.yaml` | vLLM serving container (continuous batching, prefix caching, chunked prefill) |
-| `.env.example` | Config template — copy to `.env` and fill in your values |
-| `scripts/` | Deploy, health-check, and validation scripts |
-| `docs/HOSTING_AND_EFFICIENCY.md` | Full deployment guide, architecture, Cursor configuration, troubleshooting |
-| `docs/MEDIUM_POST_PART1_DEPLOYMENT.md` | Published article: the efficiency scorecard and how each number was measured |
-
-## Quick start (Ubuntu GPU host, e.g. JarvisLabs)
+## Quick start (JarvisLabs Ubuntu GPU)
 
 ```bash
-git clone https://github.com/preethichan/Self_Hosted_Coding_Agent.git
-cd Self_Hosted_Coding_Agent
+git clone <repo> && cd vllm-cursor-coding-worker
 cp .env.example .env
-# Edit .env: set HF_CACHE_PATH and any model/GPU overrides
+# Edit .env: HF_CACHE_PATH=/data/hf-cache
 
 ./scripts/check-gpu-host.sh
 ./scripts/up.sh
+# Copy HTTPS URL from JarvisLabs dashboard (port 6006)
 ./scripts/smoke-test.sh
 ```
 
-## Mac / no GPU
+## Cursor setup
+
+1. JarvisLabs dashboard → **API** button → copy HTTPS URL
+2. Cursor → Settings → Models
+3. Override OpenAI Base URL: `https://<your-url>/v1`
+4. Model: `Qwen/Qwen2.5-Coder-7B-Instruct`
+
+## Mac (no GPU)
 
 ```bash
 python3 -m venv .venv
@@ -36,16 +37,25 @@ pip install -r requirements.txt
 ./scripts/validate-local.sh
 ```
 
-vLLM itself won't run without an NVIDIA GPU; this only validates configs and scripts.
+vLLM will **not** run on Mac without GPU. Local validation checks configs and scripts only.
 
-## Cursor setup
+## Documentation
 
-1. Copy your server's public API URL (e.g. from the JarvisLabs dashboard).
-2. Cursor → Settings → Models → Override OpenAI Base URL → `http://<your-server>:6006/v1`.
-3. Model name: `qwen-coder-7b`.
-4. Use **Ask** mode — custom OpenAI-compatible endpoints work best there, not Agent/Composer.
+See **[docs/DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md)** for full setup, architecture, and JarvisLabs steps.
 
-See [`docs/HOSTING_AND_EFFICIENCY.md`](docs/HOSTING_AND_EFFICIENCY.md) for full details, architecture diagram, and troubleshooting.
+See **[docs/ROUTING_QUALITY.md](docs/ROUTING_QUALITY.md)** for the quality-aware routing table
+(numeric gates backed by an LLM-judge rubric and objective pytest coverage, not just task-type
+heuristics) and the prefix-cache evidence-tier breakdown (T1 synthetic / T2 measured pinned-code
+/ T3 extrapolated).
+
+## vLLM efficiency flags (enabled by default in compose)
+
+| Feature | How |
+|---------|-----|
+| Continuous batching | Built into vLLM (no flag) |
+| PagedAttention | Built into vLLM (no flag) |
+| Prefix caching | `--enable-prefix-caching` |
+| Chunked prefill | `--enable-chunked-prefill` |
 
 ## Stop / logs
 
@@ -53,7 +63,3 @@ See [`docs/HOSTING_AND_EFFICIENCY.md`](docs/HOSTING_AND_EFFICIENCY.md) for full 
 ./scripts/logs.sh
 ./scripts/down.sh
 ```
-
----
-
-**Author:** Preethi Chandrasekaran

@@ -2,6 +2,33 @@
 # Mac without GPU: run ./scripts/validate-local.sh only.
 
 services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    ports:
+      - "${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/vllm.json
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
   vllm:
     image: ${VLLM_IMAGE:-vllm/vllm-openai:latest}
     container_name: vllm-coder
@@ -47,3 +74,7 @@ services:
       - --enable-auto-tool-choice
       - --tool-call-parser
       - ${TOOL_CALL_PARSER:-hermes}
+
+volumes:
+  prometheus-data:
+  grafana-data:
