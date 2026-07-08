@@ -1,0 +1,54 @@
+{
+  "target_module": "benchmarks/fixtures/work_order_allocator.py",
+  "target_function": "allocate_work_order",
+  "description": "Golden branch list used to compare how much of allocate_work_order() a generated pytest suite actually exercises, and whether the model notices the unreachable-branch gotcha documented below.",
+  "branches": [
+    {
+      "id": "invalid_severity",
+      "label": "Raises InvalidSeverityError for an unsupported severity string",
+      "lines": "68-69",
+      "example_input": "allocate_work_order('L1', 'P9', [])"
+    },
+    {
+      "id": "suppress_duplicate",
+      "label": "Suppresses a duplicate report matching an existing OPEN order at the same severity",
+      "lines": "75-77",
+      "example_input": "allocate_work_order('L1', 'P2', [WorkOrder('WO-1','L1','P2','OPEN')])"
+    },
+    {
+      "id": "escalate_lower_severity",
+      "label": "Escalates an existing OPEN order when the new report is higher severity (lower rank number)",
+      "lines": "79-86",
+      "example_input": "allocate_work_order('L1', 'P1', [WorkOrder('WO-1','L1','P2','OPEN')])"
+    },
+    {
+      "id": "reject_at_capacity",
+      "label": "Rejects a new non-P1 report when the line already has MAX_OPEN_ORDERS_PER_LINE OPEN orders",
+      "lines": "88-89",
+      "example_input": "allocate_work_order('L1', 'P2', [P1,P1,P1 open orders])"
+    },
+    {
+      "id": "create_new",
+      "label": "Creates a new OPEN work order when none of the above rules apply",
+      "lines": "91",
+      "example_input": "allocate_work_order('L1', 'P2', [])"
+    },
+    {
+      "id": "closed_orders_ignored",
+      "label": "Orders with status CLOSED or ESCALATED do not count toward duplicate/escalate/capacity checks",
+      "lines": "71-73",
+      "example_input": "allocate_work_order('L1', 'P2', [WorkOrder('WO-1','L1','P2','CLOSED')])"
+    },
+    {
+      "id": "p1_capacity_override_UNREACHABLE",
+      "label": "Docstring rule 4 states a P1 report at capacity should fall through to creation (rule 5). In the current implementation this is unreachable: because P1 has the lowest severity_rank (0), any existing OPEN order on that line will already match either the duplicate-suppress rule (if it is also P1) or the escalate rule (if it is P2/P3, since rank(P1)=0 < rank(P2 or P3)) before the capacity check is ever reached. A thorough test-writer (or code reviewer) should flag this mismatch between docstring and behavior.",
+      "lines": "88-91",
+      "example_input": "N/A -- documented but not exercisable via the public function signature; the check is included to see whether responses (7B and frontier) notice and call out the discrepancy rather than writing a test that assumes it is reachable"
+    }
+  ],
+  "scoring_notes": [
+    "Line/branch coverage percentage is the primary quantitative metric (pytest --cov).",
+    "Award partial credit in manual review if the generated test suite or explanation calls out the p1_capacity_override_UNREACHABLE gotcha, since it cannot be covered by a passing test and naive attempts to test it will fail or require asserting on dead code.",
+    "closed_orders_ignored and reject_at_capacity are the branches most often missed by shallow test suites; both are useful signals for the coverage_ratio comparison between self-hosted and frontier."
+  ]
+}
